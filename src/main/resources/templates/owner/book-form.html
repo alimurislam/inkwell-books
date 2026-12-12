@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* Add and edit, for authors and publishers. Model: form, bookId (null = new), area, bookWord, otherLabel, otherParties. */-->
+<head th:replace="~{fragments/layout :: head(${bookId == null} ? 'Add ' + ${bookWord} : 'Edit ' + ${bookWord})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/{a}/books(a=${area})}" th:text="${bookWord == 'book'} ? 'My books' : 'My publications'">My books</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page" th:text="${bookId == null} ? 'Add ' + ${bookWord} : 'Edit ' + ${bookWord}">Add book</span>
+    </nav>
+
+    <div class="page-header">
+        <div>
+            <h1 th:text="${bookId == null} ? 'Add a ' + ${bookWord} : 'Edit ' + ${bookWord}">Add a book</h1>
+            <p class="page-subtitle">Fields marked <span class="required">*</span> are required.</p>
+        </div>
+    </div>
+
+    <form th:action="${bookId == null} ? @{/{a}/books/new(a=${area})} : @{/{a}/books/{id}/edit(a=${area}, id=${bookId})}"
+          th:object="${form}" method="post" class="form card" novalidate>
+        <div th:replace="~{fragments/layout :: form-errors}"></div>
+
+        <div th:replace="~{fragments/layout :: text-field('title', 'Title', 'text', true, null, 'off')}"></div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('otherPartyId')} ? 'has-error'">
+            <label for="otherPartyId" class="label"><span th:text="${otherLabel}">Publisher</span> <span class="required" aria-hidden="true">*</span></label>
+            <select th:field="*{otherPartyId}" class="input" required
+                    th:aria-invalid="${#fields.hasErrors('otherPartyId')} ? 'true' : null"
+                    th:aria-describedby="${#fields.hasErrors('otherPartyId')} ? 'otherPartyId-error' : null">
+                <option value="" th:text="'Choose a ' + ${#strings.toLowerCase(otherLabel)}">Choose</option>
+                <option th:each="party : ${otherParties}" th:value="${party.id()}" th:text="${party.label()}">Name</option>
+            </select>
+            <p th:if="${otherParties.isEmpty()}" class="field-help" th:text="'There are no ' + ${#strings.toLowerCase(otherLabel)} + 's yet. Ask an admin to add one.'">None yet</p>
+            <p th:if="${#fields.hasErrors('otherPartyId')}" id="otherPartyId-error" class="field-error" th:errors="*{otherPartyId}">Error</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="field" th:classappend="${#fields.hasErrors('price')} ? 'has-error'">
+                <label for="price" class="label">Price (USD) <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" th:field="*{price}" class="input" min="0" step="0.01" inputmode="decimal" required
+                       th:aria-invalid="${#fields.hasErrors('price')} ? 'true' : null">
+                <p th:if="${#fields.hasErrors('price')}" class="field-error" th:errors="*{price}">Error</p>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'has-error'">
+                <label for="quantity" class="label">Copies in stock <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" th:field="*{quantity}" class="input" min="0" step="1" inputmode="numeric" required
+                       th:aria-invalid="${#fields.hasErrors('quantity')} ? 'true' : null">
+                <p th:if="${#fields.hasErrors('quantity')}" class="field-error" th:errors="*{quantity}">Error</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <th:block th:with="dateHelp=${bookId == null ? 'Leave empty to use today''s date. A future date schedules the book: it shows as Coming soon and can be bought from that day.' : 'Leave empty to keep the current date. A future date schedules the book: it shows as Coming soon until then.'}">
+                <div th:replace="~{fragments/layout :: text-field('publishedDate', 'Publication date', 'date', false, ${dateHelp}, 'off')}"></div>
+            </th:block>
+            <div class="field" th:classappend="${#fields.hasErrors('pages')} ? 'has-error'">
+                <label for="pages" class="label">Pages <span class="optional">(optional)</span></label>
+                <input type="number" th:field="*{pages}" class="input" min="1" step="1" inputmode="numeric" aria-describedby="pages-help"
+                       th:aria-invalid="${#fields.hasErrors('pages')} ? 'true' : null">
+                <p id="pages-help" class="field-help">Lets readers see how far along they are.</p>
+                <p th:if="${#fields.hasErrors('pages')}" class="field-error" th:errors="*{pages}">Error</p>
+            </div>
+        </div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+            <label for="description" class="label">Description <span class="optional">(optional)</span></label>
+            <textarea th:field="*{description}" class="input" rows="6"
+                      th:aria-invalid="${#fields.hasErrors('description')} ? 'true' : null"></textarea>
+            <p th:if="${#fields.hasErrors('description')}" class="field-error" th:errors="*{description}">Error</p>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/{a}/books(a=${area})}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary" th:text="${bookId == null} ? 'Add ' + ${bookWord} : 'Save changes'">Save</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

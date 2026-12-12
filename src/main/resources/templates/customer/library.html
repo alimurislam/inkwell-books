@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My library')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Books you own</p>
+            <h1>My <em>library</em></h1>
+            <p class="page-subtitle" th:unless="${entries.isEmpty()}"
+               th:with="copies=${#aggregates.sum(entries.![copies])}"
+               th:text="(${entries.size() == 1} ? '1 book' : ${entries.size()} + ' books')
+                        + (${copies > entries.size()} ? ' · ' + ${copies} + ' copies' : '')">0 books</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <th:block th:if="${entries.isEmpty()}">
+        <div th:replace="~{fragments/layout :: empty('fa-book-bookmark', 'Your library is empty', 'Books you buy will appear here.')}"></div>
+        <p class="center"><a th:href="@{/books}" class="btn btn-primary">Browse books</a></p>
+    </th:block>
+
+    <!--/* One entry per book: buying several copies shows "2 copies", not the same book twice */-->
+    <ul th:unless="${entries.isEmpty()}" class="library-list">
+        <li th:each="entry : ${entries}" class="library-item card" th:id="'book-' + ${entry.book.id}"
+            th:with="p=${progress.get(entry.book.id)}, status=${p != null ? p.status.name() : 'NOT_STARTED'}, page=${p != null ? p.currentPage : 0}">
+            <a th:href="@{/books/{id}(id=${entry.book.id})}" class="library-cover" tabindex="-1" aria-hidden="true">
+                <div th:replace="~{fragments/layout :: cover(${entry.book}, 'sm')}"></div>
+            </a>
+            <div class="library-info">
+                <h2 class="library-title"><a th:href="@{/books/{id}(id=${entry.book.id})}" th:text="${entry.book.title}">Title</a></h2>
+                <p class="muted" th:text="${entry.book.author.user.name} + ' · ' + ${entry.book.publisher.companyName}">Author · Publisher</p>
+                <p class="small library-meta">
+                    <span>Paid <span th:replace="~{fragments/layout :: price(${entry.pricePaid})}"></span></span>
+                    <span th:if="${entry.copies > 1}" class="badge badge-copies" th:text="${entry.copies} + ' copies'">2 copies</span>
+                    <span class="badge reading-badge" th:classappend="'reading-' + ${#strings.toLowerCase(status)}"
+                          th:text="${p != null ? p.status.label : 'Not started'}">Not started</span>
+                </p>
+
+                <!--/* Reading progress: a bar when the page count is known, and a small form for the bookmark */-->
+                <progress th:if="${p != null and p.percent != null}" class="reading-bar" max="100" th:value="${p.percent}"
+                          th:aria-label="'Reading progress for ' + ${entry.book.title}" th:text="${p.percent} + '%'">40%</progress>
+                <p th:if="${p != null and p.percent != null}" class="small muted"
+                   th:text="${p.percent} + '% · page ' + ${p.currentPage} + ' of ' + ${entry.book.pages}">40% · page 120 of 300</p>
+
+                <form th:action="@{/customer/library/{id}/progress(id=${entry.book.id})}" method="post" class="reading-form">
+                    <div class="field">
+                        <label th:for="'status-' + ${entry.book.id}" class="label small">Status</label>
+                        <select th:id="'status-' + ${entry.book.id}" name="status" class="input input-sm">
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}"
+                                    th:selected="${s.name() == status}">Reading</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label th:for="'page-' + ${entry.book.id}" class="label small">Bookmark (page)</label>
+                        <input type="number" th:id="'page-' + ${entry.book.id}" name="page" class="input input-sm" min="0"
+                               th:max="${entry.book.pages}" th:value="${page}" inputmode="numeric">
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-sm"
+                            th:aria-label="'Save reading progress for ' + ${entry.book.title}">
+                        <i class="fa-solid fa-bookmark" aria-hidden="true"></i> Save
+                    </button>
+                </form>
+            </div>
+            <form th:action="@{/customer/library/{id}/remove(id=${entry.copyId})}" method="post" class="inline-form"
+                  data-confirm-tone="danger"
+                  th:data-confirm-title="${entry.copies > 1} ? 'Remove one copy?' : 'Remove this book?'"
+                  th:data-confirm-ok="${entry.copies > 1} ? 'Remove a copy' : 'Remove book'"
+                  th:data-confirm="${entry.copies > 1}
+                        ? 'One copy of ' + ${entry.book.title} + ' will be removed. You will still own ' + ${entry.copies - 1} + (${entry.copies - 1 == 1} ? ' copy.' : ' copies.')
+                        : ${entry.book.title} + ' will be removed from your library. This cannot be undone.'">
+                <button type="submit" class="btn btn-link btn-sm text-danger"
+                        th:aria-label="${entry.copies > 1} ? 'Remove one copy of ' + ${entry.book.title} : 'Remove ' + ${entry.book.title} + ' from your library'">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                    <span th:text="${entry.copies > 1} ? 'Remove a copy' : 'Remove'">Remove</span>
+                </button>
+            </form>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page auth-page">
+    <div class="auth-card auth-card-wide card">
+        <h1>Create your account</h1>
+        <p class="page-subtitle">Fields marked <span class="required">*</span> are required.</p>
+
+        <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+            <div th:replace="~{fragments/layout :: form-errors}"></div>
+
+            <fieldset class="field" th:classappend="${#fields.hasErrors('roleType')} ? 'has-error'">
+                <legend class="label">I want to <span class="required" aria-hidden="true">*</span></legend>
+                <div class="choice-grid" data-role-select>
+                    <label class="choice">
+                        <input type="radio" th:field="*{roleType}" value="customer" required>
+                        <span class="choice-body"><i class="fa-solid fa-book-reader" aria-hidden="true"></i>
+                            <strong>Buy books</strong><small>Customer</small></span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" th:field="*{roleType}" value="author">
+                        <span class="choice-body"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
+                            <strong>Publish my writing</strong><small>Author</small></span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" th:field="*{roleType}" value="publisher">
+                        <span class="choice-body"><i class="fa-solid fa-building" aria-hidden="true"></i>
+                            <strong>Publish for authors</strong><small>Publisher</small></span>
+                    </label>
+                </div>
+                <p th:if="${#fields.hasErrors('roleType')}" class="field-error" th:errors="*{roleType}">Error</p>
+            </fieldset>
+
+            <div class="form-grid">
+                <div th:replace="~{fragments/layout :: text-field('username', 'Username', 'text', true, '3 to 50 letters, numbers, dots, dashes or underscores.', 'username')}"></div>
+                <div th:replace="~{fragments/layout :: text-field('name', 'Full name', 'text', true, null, 'name')}"></div>
+            </div>
+            <div th:replace="~{fragments/layout :: text-field('password', 'Password', 'password', true, 'At least 8 characters.', 'new-password')}"></div>
+
+            <h2 class="form-section-title">Contact details</h2>
+            <th:block th:replace="~{fragments/layout :: contact-fields('publisher')}"></th:block>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

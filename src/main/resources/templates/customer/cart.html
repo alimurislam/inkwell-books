@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your cart')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Ready to check out</p>
+            <h1>Your <em>cart</em></h1>
+            <p class="page-subtitle" th:unless="${items.isEmpty()}"
+               th:text="${cartCount == 1} ? '1 copy' : ${cartCount} + ' copies'">0 copies</p>
+        </div>
+        <a th:href="@{/books}" class="btn btn-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continue shopping</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <th:block th:if="${items.isEmpty()}">
+        <div th:replace="~{fragments/layout :: empty('fa-cart-shopping', 'Your cart is empty', 'Find a book you like and add it to your cart.')}"></div>
+        <p class="center"><a th:href="@{/books}" class="btn btn-primary">Browse books</a></p>
+    </th:block>
+
+    <div th:unless="${items.isEmpty()}" class="cart-layout">
+        <ul class="cart-list" aria-label="Items in your cart">
+            <li th:each="item : ${items}" class="cart-item">
+                <a th:href="@{/books/{id}(id=${item.book.id})}" class="cart-item-cover" tabindex="-1" aria-hidden="true">
+                    <div th:replace="~{fragments/layout :: cover(${item.book}, 'sm')}"></div>
+                </a>
+                <div class="cart-item-info">
+                    <h2 class="cart-item-title"><a th:href="@{/books/{id}(id=${item.book.id})}" th:text="${item.book.title}">Title</a></h2>
+                    <p class="muted" th:text="${item.book.author.user.name}">Author</p>
+                    <p class="muted small">
+                        <span th:replace="~{fragments/layout :: price(${item.book.price})}"></span> each ·
+                        <span th:text="${item.book.quantity} + ' in stock'">5 in stock</span>
+                    </p>
+                </div>
+                <form th:action="@{/customer/cart/items/{id}/quantity(id=${item.id})}" method="post" class="qty-form">
+                    <label th:for="'qty-' + ${item.id}" class="sr-only" th:text="'Quantity of ' + ${item.book.title}">Quantity</label>
+                    <input type="number" th:id="'qty-' + ${item.id}" name="quantity" th:value="${item.quantity}"
+                           min="1" th:max="${item.book.quantity}" class="input input-qty" required>
+                    <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+                </form>
+                <div class="cart-item-total">
+                    <span th:replace="~{fragments/layout :: price(${item.subtotal})}"></span>
+                    <form th:action="@{/customer/cart/items/{id}/remove(id=${item.id})}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-link btn-sm text-danger" th:aria-label="'Remove ' + ${item.book.title}">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Remove
+                        </button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+
+        <aside class="cart-summary card" aria-labelledby="summary-heading">
+            <h2 id="summary-heading">Order summary</h2>
+            <dl class="summary-list">
+                <div><dt>Copies</dt><dd th:text="${cartCount}">0</dd></div>
+                <div class="summary-total"><dt>Total</dt><dd><span th:replace="~{fragments/layout :: price(${total})}"></span></dd></div>
+            </dl>
+            <form th:action="@{/customer/checkout}" method="post" data-confirm-title="Buy these books?" data-confirm-ok="Buy now"
+                  th:data-confirm="'You will pay ' + '$' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')} + ' for ' + ${cartCount} + (${cartCount == 1} ? ' copy' : ' copies') + '. The books go straight to your library.'">
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i> Checkout
+                </button>
+            </form>
+            <p class="muted small">Purchased books go straight to your library.</p>
+        </aside>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

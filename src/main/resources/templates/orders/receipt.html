@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* One order as a printable receipt. Used by customers (their own orders) and admins. Model: order, backUrl, backLabel. */-->
+<head th:replace="~{fragments/layout :: head('Order ' + ${order.number})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{${backUrl}}" th:text="${backLabel}">Your orders</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page" th:text="${order.number}">IR-000001</span>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <article class="receipt card" aria-labelledby="receipt-title">
+        <header class="receipt-header">
+            <div>
+                <p class="eyebrow">Receipt</p>
+                <h1 id="receipt-title">Order <em th:text="${order.number}">IR-000001</em></h1>
+                <p class="muted" th:text="'Placed ' + ${#temporals.format(order.placedAt, 'EEEE d MMMM yyyy, HH:mm')}">Placed Monday</p>
+            </div>
+            <p class="receipt-brand" aria-hidden="true">Inkwell <em>Books</em></p>
+        </header>
+
+        <dl class="receipt-meta">
+            <div><dt>Customer</dt><dd th:text="${order.customer.user.name}">Name</dd></div>
+            <div th:if="${order.customer.address != null and !#strings.isEmpty(order.customer.address)}">
+                <dt>Address</dt><dd th:text="${order.customer.address}">Address</dd></div>
+            <div><dt>Status</dt><dd><span class="badge badge-success"
+                    th:text="${#authorization.expression('hasRole(''CUSTOMER'')')} ? 'Paid · in your library' : 'Paid · in the customer\'s library'">Paid</span></dd></div>
+        </dl>
+
+        <div class="receipt-table-wrap">
+        <table class="table receipt-table">
+            <caption class="sr-only">Books in this order</caption>
+            <thead>
+            <tr>
+                <th scope="col">Book</th>
+                <th scope="col" class="num">Price</th>
+                <th scope="col" class="num">Copies</th>
+                <th scope="col" class="num">Subtotal</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <th scope="row"><a th:href="@{/books/{id}(id=${item.book.id})}" th:text="${item.title}">Title</a></th>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${item.unitPrice})}"></span></td>
+                <td class="num" th:text="${item.quantity}">1</td>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${item.subtotal})}"></span></td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr class="receipt-total">
+                <th scope="row" colspan="3">Total</th>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${order.total})}"></span></td>
+            </tr>
+            </tfoot>
+        </table>
+        </div>
+
+        <div class="receipt-actions">
+            <button type="button" class="btn btn-secondary" data-print>
+                <i class="fa-solid fa-print" aria-hidden="true"></i> Print receipt
+            </button>
+            <a th:if="${#authorization.expression('hasRole(''CUSTOMER'')')}" th:href="@{/customer/library}" class="btn btn-primary">
+                <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> Go to my library
+            </a>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, d MMMM')}">Monday, 1 January</p>
+            <h1>Welcome back, <em th:text="${#authentication.principal.displayName}">reader</em></h1>
+            <p class="page-subtitle">What would you like to read next?</p>
+        </div>
+        <a th:href="@{/books}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Browse books</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="stat-grid">
+        <a th:href="@{/customer/library}" class="stat-card">
+            <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${libraryCount}">0</span>
+            <span class="stat-label">Books in your library</span>
+        </a>
+        <a th:href="@{/customer/cart}" class="stat-card">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${cartCount != null ? cartCount : 0}">0</span>
+            <span class="stat-label">Copies in your cart</span>
+        </a>
+        <a th:href="@{/customer/orders}" class="stat-card">
+            <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${orderCount}">0</span>
+            <span class="stat-label">Orders and receipts</span>
+        </a>
+    </div>
+
+    <!--/* Books marked as "Reading" in the library, with their bookmark */-->
+    <section class="section continue-reading" th:if="${!reading.isEmpty()}" aria-labelledby="reading-heading">
+        <h2 id="reading-heading" class="label-caps">Continue reading</h2>
+        <ul class="reading-list">
+            <li th:each="p : ${reading}" class="reading-card card">
+                <a th:href="@{/books/{id}(id=${p.book.id})}" class="library-cover" tabindex="-1" aria-hidden="true">
+                    <div th:replace="~{fragments/layout :: cover(${p.book}, 'sm')}"></div>
+                </a>
+                <div>
+                    <a th:href="@{${'/customer/library#book-' + p.book.id}}" class="reading-card-title" th:text="${p.book.title}">Title</a>
+                    <p class="small muted" th:text="${p.book.author.user.name}">Author</p>
+                    <progress th:if="${p.percent != null}" class="reading-bar" max="100" th:value="${p.percent}"
+                              th:aria-label="'Reading progress for ' + ${p.book.title}" th:text="${p.percent} + '%'">40%</progress>
+                    <p class="small" th:text="${p.currentPage > 0} ? 'Bookmarked at page ' + ${p.currentPage} : 'Just started'">Page 12</p>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <!--/* Unowned books by the customer's authors and publishers first, then the newest */-->
+    <section class="section" th:if="${!recommended.isEmpty()}" aria-labelledby="recommended-heading">
+        <div class="section-header">
+            <div th:replace="~{fragments/layout :: section-title('01', 'Recommended for you', 'recommended-heading')}"></div>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="book : ${recommended}">
+                <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="section" th:if="${!newBooks.isEmpty()}" aria-labelledby="new-heading">
+        <div class="section-header" th:with="number=${recommended.isEmpty() ? '01' : '02'}">
+            <div th:replace="~{fragments/layout :: section-title(${number}, 'New arrivals', 'new-heading')}"></div>
+            <a th:href="@{/books(sort='newest')}" class="link-arrow">See all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="book : ${newBooks}">
+                <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+            </th:block>
+        </div>
+    </section>
+
+    <!--/* The last books this customer opened in this session, newest first */-->
+    <section class="section" th:if="${!recentBooks.isEmpty()}" aria-labelledby="recent-heading">
+        <div class="section-header" th:with="number=${'0' + (1 + (recommended.isEmpty() ? 0 : 1) + (newBooks.isEmpty() ? 0 : 1))}">
+            <div th:replace="~{fragments/layout :: section-title(${number}, 'Recently viewed', 'recent-heading')}"></div>
+        </div>
+        <div class="book-grid">
+            <th:block th:each="book : ${recentBooks}">
+                <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+            </th:block>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

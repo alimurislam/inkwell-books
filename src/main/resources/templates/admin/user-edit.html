@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit user')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/admin/users}">Users</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page">Edit user</span>
+    </nav>
+    <div class="page-header">
+        <div>
+            <h1>Edit user</h1>
+            <p class="page-subtitle">Fields marked <span class="required">*</span> are required.</p>
+        </div>
+    </div>
+
+    <div th:if="${resetRequest != null}" class="alert alert-warning alert-inline" role="status">
+        <span class="alert-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
+        <div class="alert-body">
+            <p class="alert-title">This user forgot their password</p>
+            <p class="alert-text">
+                <span th:text="'Asked on ' + ${#temporals.format(resetRequest.requestedAt, 'd MMM yyyy, HH:mm')} + '.'">Asked on.</span>
+                Type a new password below and save; the request then closes.
+                <span th:if="${resetRequest.note != null}" th:text="'Their message: “' + ${resetRequest.note} + '”'">Note</span>
+            </p>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/users/{id}/edit(id=${form.id})}" th:object="${form}" method="post" class="form card" novalidate>
+        <div th:replace="~{fragments/layout :: form-errors}"></div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('role')} ? 'has-error'">
+            <label for="role" class="label">Role <span class="required" aria-hidden="true">*</span></label>
+            <select th:field="*{role}" class="input" required data-role-select th:disabled="${isSelf}"
+                    aria-describedby="role-help">
+                <option value="customer">Customer</option>
+                <option value="author">Author</option>
+                <option value="publisher">Publisher</option>
+                <option value="admin">Admin</option>
+            </select>
+            <!--/* A disabled select isn't submitted, so send the value separately */-->
+            <input th:if="${isSelf}" type="hidden" th:name="role" th:value="*{role}">
+            <p id="role-help" class="field-help" th:text="${isSelf} ? 'You can\'t change your own role.' : 'Authors and publishers who still have books can\'t change role.'">Help</p>
+            <p th:if="${#fields.hasErrors('role')}" class="field-error" th:errors="*{role}">Error</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
+                <label for="username" class="label">Username <span class="required" aria-hidden="true">*</span></label>
+                <input type="text" th:field="*{username}" class="input" required th:readonly="${isSelf}" autocomplete="off"
+                       th:aria-invalid="${#fields.hasErrors('username')} ? 'true' : null">
+                <p th:if="${isSelf}" class="field-help">You can't rename yourself while signed in.</p>
+                <p th:if="${#fields.hasErrors('username')}" class="field-error" th:errors="*{username}">Error</p>
+            </div>
+            <div th:replace="~{fragments/layout :: text-field('name', 'Full name', 'text', true, null, 'off')}"></div>
+        </div>
+        <div th:replace="~{fragments/layout :: text-field('newPassword', 'New password', 'password', false, 'Leave empty to keep the current password.', 'new-password')}"></div>
+
+        <h2 class="form-section-title">Contact details</h2>
+        <th:block th:replace="~{fragments/layout :: contact-fields('publisher')}"></th:block>
+
+        <div class="form-actions">
+            <a th:href="@{/admin/users}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

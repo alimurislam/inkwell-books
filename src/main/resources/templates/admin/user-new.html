@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add user')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/admin/users}">Users</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page">Add user</span>
+    </nav>
+    <div class="page-header">
+        <div>
+            <h1>Add a user</h1>
+            <p class="page-subtitle">Fields marked <span class="required">*</span> are required.</p>
+        </div>
+    </div>
+
+    <form th:action="@{/admin/users/new}" th:object="${form}" method="post" class="form card" novalidate>
+        <div th:replace="~{fragments/layout :: form-errors}"></div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('roleType')} ? 'has-error'">
+            <label for="roleType" class="label">Role <span class="required" aria-hidden="true">*</span></label>
+            <select th:field="*{roleType}" class="input" required data-role-select>
+                <option value="">Choose a role</option>
+                <option value="customer">Customer</option>
+                <option value="author">Author</option>
+                <option value="publisher">Publisher</option>
+                <option value="admin">Admin</option>
+            </select>
+            <p th:if="${#fields.hasErrors('roleType')}" class="field-error" th:errors="*{roleType}">Error</p>
+        </div>
+
+        <div class="form-grid">
+            <div th:replace="~{fragments/layout :: text-field('username', 'Username', 'text', true, null, 'off')}"></div>
+            <div th:replace="~{fragments/layout :: text-field('name', 'Full name', 'text', true, null, 'off')}"></div>
+        </div>
+        <div th:replace="~{fragments/layout :: text-field('password', 'Password', 'password', true, 'At least 8 characters. Share it with the user securely.', 'new-password')}"></div>
+
+        <h2 class="form-section-title">Contact details</h2>
+        <th:block th:replace="~{fragments/layout :: contact-fields('publisher')}"></th:block>
+
+        <div class="form-actions">
+            <a th:href="@{/admin/users}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Add user</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Welcome')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1">
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <p class="eyebrow">An independent bookstore, online</p>
+                <h1>Stories worth <em>keeping</em> on your shelf</h1>
+                <p class="lead">Browse new titles from independent authors and publishers, buy them in a few clicks,
+                    and keep every book you own in your personal library.</p>
+                <div class="hero-actions">
+                    <a th:href="@{/books}" class="btn btn-primary btn-lg">
+                        Browse the shelves <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn btn-secondary btn-lg">Create a free account</a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="btn btn-secondary btn-lg">Your dashboard</a>
+                </div>
+            </div>
+
+            <figure th:if="${!books.isEmpty()}" class="hero-figure">
+                <div class="hero-shelf">
+                    <a th:each="book : ${books.size() > 3 ? books.subList(0, 3) : books}"
+                       th:href="@{/books/{id}(id=${book.id})}" th:aria-label="${book.title}">
+                        <div th:replace="~{fragments/layout :: cover(${book}, 'md')}"></div>
+                    </a>
+                </div>
+                <figcaption class="hero-caption">Just arrived on our shelves</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="facts" aria-label="Why shop here">
+        <div class="container facts-inner">
+            <p class="fact"><i class="fa-solid fa-book" aria-hidden="true"></i>
+                <span><strong th:text="${bookCount} + (${bookCount == 1} ? ' title' : ' titles')">0 titles</strong> in the catalogue</span></p>
+            <p class="fact"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i>
+                <span><strong>Straight from authors</strong> and publishers</span></p>
+            <p class="fact"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+                <span><strong>Your library</strong> keeps every purchase</span></p>
+        </div>
+    </section>
+
+    <div class="container page">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <section aria-labelledby="new-heading">
+            <div class="section-header">
+                <div th:replace="~{fragments/layout :: section-title('01', 'New arrivals', 'new-heading')}"></div>
+                <a th:href="@{/books(sort='newest')}" class="link-arrow">See all books <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div th:if="${!books.isEmpty()}" class="book-grid">
+                <th:block th:each="book : ${books}">
+                    <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+                </th:block>
+            </div>
+            <th:block th:if="${books.isEmpty()}">
+                <div th:replace="~{fragments/layout :: empty('fa-book', 'No books yet', 'Check back soon: authors and publishers are adding titles.')}"></div>
+            </th:block>
+        </section>
+    </div>
+
+    <section class="quote-band" aria-label="Quote">
+        <div class="container">
+            <figure class="quote">
+                <blockquote><p>&ldquo;A room without books is like a body without a soul.&rdquo;</p></blockquote>
+                <figcaption>Cicero</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <div class="container page">
+        <section aria-labelledby="roles-heading">
+            <div class="section-header">
+                <div th:replace="~{fragments/layout :: section-title('02', 'One store, three ways in', 'roles-heading')}"></div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature">
+                    <p class="feature-number" aria-hidden="true">i.</p>
+                    <h3>For readers</h3>
+                    <p>Search by title, author or publisher, fill your cart, and find everything you bought in your library.</p>
+                    <a th:href="@{/books}" class="link-arrow">Start browsing <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="feature">
+                    <p class="feature-number" aria-hidden="true">ii.</p>
+                    <h3>For authors</h3>
+                    <p>Publish your books, choose your publisher, and keep prices, stock and descriptions up to date.</p>
+                    <a th:href="@{/register}" class="link-arrow">Publish your writing <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="feature">
+                    <p class="feature-number" aria-hidden="true">iii.</p>
+                    <h3>For publishers</h3>
+                    <p>List titles for your authors and manage your whole catalogue from one dashboard.</p>
+                    <a th:href="@{/register}" class="link-arrow">Join as a publisher <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Administration</p>
+            <h1>Users</h1>
+            <p class="page-subtitle" th:text="${isFiltered} ? ${users.size()} + ' of ' + ${totalUsers} + ' accounts match' : ${users.size()} + (${users.size() == 1} ? ' account' : ' accounts')">0 accounts</p>
+        </div>
+        <a th:href="@{/admin/users/new}" class="btn btn-primary"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add user</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <form th:action="@{/admin/users}" method="get" class="toolbar user-filter" role="search">
+        <div class="field field-grow">
+            <label for="user-q" class="sr-only">Search users</label>
+            <div class="input-icon">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="user-q" name="q" th:value="${q}" class="input"
+                       placeholder="Search by username or name" autocomplete="off">
+            </div>
+        </div>
+        <div class="field">
+            <label for="user-role" class="sr-only">Role</label>
+            <select id="user-role" name="role" class="input" data-autosubmit>
+                <option value="" th:selected="${role == ''}">All roles</option>
+                <option value="customer" th:selected="${role == 'customer'}">Customers</option>
+                <option value="author" th:selected="${role == 'author'}">Authors</option>
+                <option value="publisher" th:selected="${role == 'publisher'}">Publishers</option>
+                <option value="admin" th:selected="${role == 'admin'}">Admins</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a th:if="${isFiltered}" th:href="@{/admin/users}" class="btn btn-ghost">Clear</a>
+    </form>
+
+    <th:block th:if="${users.isEmpty()}"><div th:replace="~{fragments/layout :: empty('fa-user-slash', 'No users match', 'Try another name or role.')}"></div></th:block>
+
+    <div th:unless="${users.isEmpty()}" class="table-wrap card">
+        <table class="table">
+            <caption class="sr-only">All user accounts</caption>
+            <thead>
+            <tr>
+                <th scope="col">Username</th>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}" th:with="role=${roles.get(user.id)}, self=${user.id == myId}">
+                <th scope="row">
+                    <span th:text="${user.username}">username</span>
+                    <span th:if="${self}" class="badge badge-neutral">You</span>
+                </th>
+                <td th:text="${user.name}">Name</td>
+                <td><span class="badge" th:classappend="'role-' + ${role}" th:text="${#strings.capitalize(role)}">Role</span></td>
+                <td class="actions">
+                    <a th:href="@{/admin/users/{id}/edit(id=${user.id})}" class="btn btn-secondary btn-sm"
+                       th:aria-label="'Edit ' + ${user.username}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</a>
+                    <form th:unless="${self}" th:action="@{/admin/users/{id}/delete(id=${user.id})}" method="post" class="inline-form"
+                          th:data-confirm="'Delete user ' + ${user.username} + ' and their profile, cart and library? This cannot be undone.'" data-confirm-title="Delete this user?" data-confirm-ok="Delete user" data-confirm-tone="danger">
+                        <button type="submit" class="btn btn-danger-ghost btn-sm" th:aria-label="'Delete ' + ${user.username}">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

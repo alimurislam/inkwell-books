@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse books')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">The catalogue</p>
+            <h1>Browse <em>the shelves</em></h1>
+            <!--/* Repeats what was searched for, so the count always makes sense */-->
+            <p class="page-subtitle" aria-live="polite">
+                <span th:text="${books.totalElements == 1} ? '1 book' : ${books.totalElements} + ' books'">0 books</span><th:block th:if="${!#strings.isEmpty(q)}"> matching <strong th:text="'“' + ${q} + '”'">"query"</strong></th:block><th:block th:if="${inStock}">, in stock</th:block><th:block th:if="${!#strings.isEmpty(min) or !#strings.isEmpty(max)}">, priced
+                    <th:block th:if="${!#strings.isEmpty(min) and !#strings.isEmpty(max)}" th:text="'$' + ${min} + '–$' + ${max}">$5–$20</th:block><th:block th:if="${!#strings.isEmpty(min) and #strings.isEmpty(max)}" th:text="'from $' + ${min}">from $5</th:block><th:block th:if="${#strings.isEmpty(min) and !#strings.isEmpty(max)}" th:text="'up to $' + ${max}">up to $20</th:block></th:block>
+            </p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <form th:action="@{/books}" method="get" class="catalog-search" role="search">
+    <div class="toolbar">
+        <div class="field field-grow">
+            <label for="q" class="sr-only">Search books</label>
+            <div class="input-icon">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="q" name="q" th:value="${q}" class="input"
+                       placeholder="Search by title, author or publisher" autocomplete="off">
+            </div>
+        </div>
+        <div class="field">
+            <label for="sort" class="sr-only">Sort by</label>
+            <select id="sort" name="sort" class="input" data-autosubmit>
+                <option value="title" th:selected="${sort == 'title'}">Title A–Z</option>
+                <option value="newest" th:selected="${sort == 'newest'}">Newest first</option>
+                <option value="price-asc" th:selected="${sort == 'price-asc'}">Price: low to high</option>
+                <option value="price-desc" th:selected="${sort == 'price-desc'}">Price: high to low</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+    <!--/* Filters: they apply with the Search button (or the sort menu, which submits the whole form) */-->
+    <fieldset class="filter-row">
+        <legend class="sr-only">Filters</legend>
+        <label class="filter-chip">
+            <input type="checkbox" name="inStock" value="true" th:checked="${inStock}" data-autosubmit>
+            <span><i class="fa-solid fa-check" aria-hidden="true"></i> In stock only</span>
+        </label>
+        <div class="filter-price">
+            <span class="filter-label" id="price-label">Price</span>
+            <label for="min" class="sr-only">Lowest price in dollars</label>
+            <span class="input-prefix"><span aria-hidden="true">$</span>
+                <input type="number" id="min" name="min" th:value="${min}" class="input input-price" min="0" step="0.01"
+                       inputmode="decimal" placeholder="Min" aria-describedby="price-label"></span>
+            <span aria-hidden="true" class="muted">to</span>
+            <label for="max" class="sr-only">Highest price in dollars</label>
+            <span class="input-prefix"><span aria-hidden="true">$</span>
+                <input type="number" id="max" name="max" th:value="${max}" class="input input-price" min="0" step="0.01"
+                       inputmode="decimal" placeholder="Max" aria-describedby="price-label"></span>
+            <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+        </div>
+        <a th:if="${isFiltered}" th:href="@{${clearUrl}}" class="btn btn-ghost btn-sm filter-clear">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear all
+        </a>
+    </fieldset>
+    </form>
+
+    <div th:if="${books.hasContent()}" class="book-grid">
+        <th:block th:each="book : ${books.content}">
+            <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+        </th:block>
+    </div>
+
+    <div th:unless="${books.hasContent()}">
+        <th:block th:if="${isFiltered}">
+            <div
+             th:replace="~{fragments/layout :: empty('fa-magnifying-glass', 'No matches', 'No books match your search and filters. Try other words, widen the price range, or clear the filters.')}"></div>
+            <p class="center"><a th:href="@{${clearUrl}}" class="btn btn-secondary">Clear search and filters</a></p>
+        </th:block>
+        <th:block th:unless="${isFiltered}">
+            <div
+             th:replace="~{fragments/layout :: empty('fa-book', 'No books yet', 'Check back soon: authors and publishers are adding titles.')}"></div>
+        </th:block>
+    </div>
+
+    <nav th:if="${books.totalPages > 1}" class="pagination" aria-label="Pages">
+        <a th:if="${books.hasPrevious()}" th:href="@{${pageUrl}(page=${books.number - 1})}"
+           class="page-link" rel="prev"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Previous</a>
+        <th:block th:each="i : ${#numbers.sequence(0, books.totalPages - 1)}">
+            <a th:if="${i == 0 or i == books.totalPages - 1 or (i >= books.number - 2 and i <= books.number + 2)}"
+               th:href="@{${pageUrl}(page=${i})}" class="page-link"
+               th:classappend="${i == books.number} ? 'is-current'"
+               th:aria-current="${i == books.number} ? 'page' : null"
+               th:aria-label="'Page ' + ${i + 1}" th:text="${i + 1}">1</a>
+        </th:block>
+        <a th:if="${books.hasNext()}" th:href="@{${pageUrl}(page=${books.number + 1})}"
+           class="page-link" rel="next">Next <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${book.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/books}">Books</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page" th:text="${book.title}">Title</span>
+    </nav>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <article class="book-detail">
+        <div class="book-detail-cover">
+            <div th:replace="~{fragments/layout :: cover(${book}, 'lg')}"></div>
+        </div>
+
+        <div class="book-detail-info">
+            <p class="eyebrow" th:text="${book.publisher != null ? book.publisher.companyName : 'Inkwell Books'}">Publisher</p>
+            <h1 th:text="${book.title}">Title</h1>
+            <p class="book-detail-byline">
+                by <a th:href="@{/authors/{id}(id=${book.author.id})}" class="byline-link"><strong th:text="${book.author.user.name}">Author</strong></a>
+            </p>
+
+            <div class="book-detail-buy card">
+                <div class="price-row">
+                    <span th:replace="~{fragments/layout :: price(${book.price})}"></span>
+                    <span th:replace="~{fragments/layout :: availability(${book})}"></span>
+                </div>
+
+                <th:block th:if="${isCustomer}">
+                    <p th:if="${ownedBookIds.contains(book.id)}" class="note-success">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> This book is in your
+                        <a th:href="@{/customer/library}">library</a>.
+                    </p>
+                    <form th:if="${book.available}" th:action="@{/customer/cart/add/{id}(id=${book.id})}" method="post">
+                        <input type="hidden" name="returnTo" th:value="${currentUrl}">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                            <span th:text="${cartBookIds.contains(book.id)} ? 'Add another copy' : 'Add to cart'">Add to cart</span>
+                        </button>
+                    </form>
+                    <!--/* Buy now: one copy, straight to an order, skipping the cart */-->
+                    <form th:if="${book.available}" th:action="@{/customer/buy/{id}(id=${book.id})}" method="post"
+                          data-confirm-title="Buy this book now?" data-confirm-ok="Buy now"
+                          th:data-confirm="'You will pay ' + '$' + ${#numbers.formatDecimal(book.price, 1, 'COMMA', 2, 'POINT')} + ' for one copy of ' + ${book.title} + '. It goes straight to your library.'">
+                        <button type="submit" class="btn btn-secondary btn-block">
+                            <i class="fa-solid fa-bolt" aria-hidden="true"></i> Buy now
+                        </button>
+                    </form>
+                    <a th:if="${cartBookIds.contains(book.id)}" th:href="@{/customer/cart}" class="btn btn-ghost btn-block">
+                        View cart
+                    </a>
+                    <p th:if="${!book.released}" class="muted">
+                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                        <span th:text="'This book comes out on ' + ${#temporals.format(book.publishedDate, 'd MMMM yyyy')} + '. You can buy it from that day.'">Coming soon.</span>
+                    </p>
+                    <p th:if="${book.released and book.quantity == 0}" class="muted">This book is out of stock right now.</p>
+                </th:block>
+                <p sec:authorize="!isAuthenticated()" class="muted">
+                    <a th:href="@{/login}">Sign in</a> or <a th:href="@{/register}">create an account</a> to buy this book.
+                </p>
+            </div>
+
+            <dl class="details-list">
+                <div>
+                    <dt>Publisher</dt>
+                    <dd><a th:href="@{/publishers/{id}(id=${book.publisher.id})}" th:text="${book.publisher.companyName}">Publisher</a></dd>
+                </div>
+                <div>
+                    <dt>Published</dt>
+                    <dd th:text="${book.publishedDate != null ? #temporals.format(book.publishedDate, 'd MMMM yyyy') : 'Unknown'}">Date</dd>
+                </div>
+                <div th:if="${book.pages != null}">
+                    <dt>Length</dt>
+                    <dd th:text="${book.pages} + ' pages'">320 pages</dd>
+                </div>
+            </dl>
+
+            <section class="prose" aria-labelledby="about-book">
+                <h2 id="about-book" class="label-caps">About this book</h2>
+                <p th:if="${!#strings.isEmpty(book.description)}" th:text="${book.description}" class="pre-line" th:classappend="${#strings.length(book.description) > 180} ? 'drop-cap'">Description</p>
+                <p th:if="${#strings.isEmpty(book.description)}" class="muted">No description yet.</p>
+            </section>
+
+            <section class="about-author" aria-labelledby="about-author">
+                <h2 id="about-author" class="label-caps">About the author</h2>
+                <div class="about-author-body">
+                    <span class="author-initial" aria-hidden="true" th:text="${#strings.substring(book.author.user.name, 0, 1)}">A</span>
+                    <div>
+                        <p class="about-author-name"><a th:href="@{/authors/{id}(id=${book.author.id})}" th:text="${book.author.user.name}">Author</a></p>
+                        <p th:if="${!#strings.isEmpty(book.author.bio)}" class="pre-line" th:text="${book.author.bio}">Bio</p>
+                        <p th:if="${#strings.isEmpty(book.author.bio)}" class="muted">This author hasn't written a bio yet.</p>
+                        <a th:href="@{/authors/{id}(id=${book.author.id})}" class="link-arrow">More by this author <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

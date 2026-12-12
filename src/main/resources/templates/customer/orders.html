@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your orders')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Order history</p>
+            <h1>Your <em>orders</em></h1>
+            <p class="page-subtitle" th:unless="${orders.isEmpty()}"
+               th:text="${orders.size() == 1} ? '1 order' : ${orders.size()} + ' orders'">0 orders</p>
+        </div>
+        <a th:href="@{/customer/library}" class="btn btn-secondary">
+            <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i> My library
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <th:block th:if="${orders.isEmpty()}">
+        <div th:replace="~{fragments/layout :: empty('fa-receipt', 'No orders yet', 'Every checkout appears here with a receipt you can print.')}"></div>
+        <p class="center"><a th:href="@{/books}" class="btn btn-primary">Browse books</a></p>
+    </th:block>
+
+    <div th:unless="${orders.isEmpty()}" class="table-wrap card">
+        <table class="table">
+            <caption class="sr-only">Your orders, newest first</caption>
+            <thead>
+            <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Date</th>
+                <th scope="col">Books</th>
+                <th scope="col" class="num">Copies</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col" class="actions"><span class="sr-only">Receipt</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <th scope="row"><a th:href="@{/customer/orders/{id}(id=${order.id})}" th:text="${order.number}">IR-000001</a></th>
+                <td th:text="${#temporals.format(order.placedAt, 'd MMM yyyy')}">1 Jan 2026</td>
+                <td class="order-books" th:text="${#strings.listJoin(order.items.![title], ', ')}">Titles</td>
+                <td class="num" th:text="${order.copies}">1</td>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${order.total})}"></span></td>
+                <td class="actions">
+                    <a th:href="@{/customer/orders/{id}(id=${order.id})}" class="btn btn-ghost btn-sm"
+                       th:aria-label="'Receipt for order ' + ${order.number}">
+                        <i class="fa-solid fa-receipt" aria-hidden="true"></i> Receipt
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

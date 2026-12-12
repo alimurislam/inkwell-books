@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* Shared by customers, authors and publishers. Model: form, username, profileAction, showCompany. */-->
+<head th:replace="~{fragments/layout :: head('Your profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <div class="page-header">
+        <div>
+            <h1>Your profile</h1>
+            <p class="page-subtitle">Signed in as <strong th:text="${username}">username</strong></p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <form th:action="@{${profileAction}}" th:object="${form}" method="post" class="form card" novalidate>
+        <div th:replace="~{fragments/layout :: form-errors}"></div>
+
+        <h2 class="form-section-title">Account</h2>
+        <div class="field">
+            <label for="username-readonly" class="label">Username</label>
+            <input type="text" id="username-readonly" th:value="${username}" class="input" readonly aria-describedby="username-help">
+            <p id="username-help" class="field-help">Your username can't be changed. Ask an admin if you need a new one.</p>
+        </div>
+        <div th:replace="~{fragments/layout :: text-field('name', 'Full name', 'text', true, null, 'name')}"></div>
+        <div th:replace="~{fragments/layout :: text-field('newPassword', 'New password', 'password', false, 'Leave empty to keep your current password. At least 8 characters.', 'new-password')}"></div>
+
+        <h2 class="form-section-title">Contact details</h2>
+        <th:block th:replace="~{fragments/layout :: contact-fields(${showCompany} ? 'all' : 'none')}"></th:block>
+
+        <th:block th:if="${showBio}">
+            <h2 class="form-section-title">About you</h2>
+            <div class="field" th:classappend="${#fields.hasErrors('bio')} ? 'has-error'">
+                <label for="bio" class="label">Author bio <span class="optional">(optional)</span></label>
+                <textarea th:field="*{bio}" class="input" rows="5" maxlength="2000" aria-describedby="bio-help"
+                          th:aria-invalid="${#fields.hasErrors('bio')} ? 'true' : null"></textarea>
+                <p id="bio-help" class="field-help">Shown on your book pages and your author page. A few sentences about you and your writing.</p>
+                <p th:if="${#fields.hasErrors('bio')}" class="field-error" th:errors="*{bio}">Error</p>
+            </div>
+        </th:block>
+
+        <p th:if="${publicUrl != null}" class="field-help">
+            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            Readers see your public page at <a th:href="@{${publicUrl}}" th:text="${publicUrl}">/authors/2</a>.
+        </p>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

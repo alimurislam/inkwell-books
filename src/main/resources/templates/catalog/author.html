@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${author.user.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/books}">Browse</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page" th:text="${author.user.name}">Author</span>
+    </nav>
+
+    <header class="profile-hero">
+        <span class="profile-initial" aria-hidden="true" th:text="${#strings.substring(author.user.name, 0, 1)}">A</span>
+        <div>
+            <p class="eyebrow">Author</p>
+            <h1 th:text="${author.user.name}">Author name</h1>
+            <p class="page-subtitle">
+                <span th:text="${books.size()} + (${books.size() == 1} ? ' book' : ' books')">0 books</span>
+                <th:block th:unless="${partners.isEmpty()}">
+                    · published by
+                    <th:block th:each="p, it : ${partners}"><a th:href="@{${p.url}}" th:text="${p.name}">Publisher</a><span th:unless="${it.last}">, </span></th:block>
+                </th:block>
+            </p>
+        </div>
+    </header>
+
+    <section class="prose profile-bio" aria-labelledby="bio-heading">
+        <h2 id="bio-heading" class="label-caps">About the author</h2>
+        <p th:if="${!#strings.isEmpty(author.bio)}" class="pre-line" th:text="${author.bio}">Bio</p>
+        <p th:if="${#strings.isEmpty(author.bio)}" class="muted">This author hasn't written a bio yet.</p>
+    </section>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="section" aria-labelledby="books-heading">
+        <div class="section-header">
+            <div th:replace="~{fragments/layout :: section-title('01', 'Books', 'books-heading')}"></div>
+        </div>
+        <th:block th:if="${books.isEmpty()}">
+            <div th:replace="~{fragments/layout :: empty('fa-book-open', 'No books yet', 'This author has no books in the store yet.')}"></div>
+        </th:block>
+        <div th:unless="${books.isEmpty()}" class="book-grid">
+            <th:block th:each="book : ${books}">
+                <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+            </th:block>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

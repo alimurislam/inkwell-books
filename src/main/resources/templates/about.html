@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About us')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Our story</p>
+            <h1>About <em>Inkwell Books</em></h1>
+            <p class="page-subtitle">An online bookstore for authors, publishers and readers. Questions? See <a th:href="@{/help}">Help &amp; FAQ</a>.</p>
+        </div>
+    </div>
+
+    <section class="card prose">
+        <h2>Our project</h2>
+        <p>Inkwell Books makes book publishing and discovery simple. Authors and publishers manage their titles and stock,
+            customers browse, buy and keep a personal library, and admins look after accounts and the catalogue.</p>
+        <ul class="check-list">
+            <li>Role-based dashboards for admins, authors, publishers and customers</li>
+            <li>Secure sign-in with encrypted passwords</li>
+            <li>Book publishing and stock management</li>
+            <li>Search, cart, checkout and a personal library for readers</li>
+            <li>Responsive design that works on phones, tablets and desktops</li>
+        </ul>
+    </section>
+
+    <section class="card prose">
+        <h2>Our team</h2>
+        <p>Inkwell Books is built by a small team as a Spring Boot application with a MySQL database.</p>
+        <ul class="team-list">
+            <li><strong>Project lead</strong> <span>Backend and frontend developer</span></li>
+            <li><strong>Four developers</strong> <span>Backend and frontend developers</span></li>
+        </ul>
+        <p>We'd love your feedback, questions or ideas for collaboration.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

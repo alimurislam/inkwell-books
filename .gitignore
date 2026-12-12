@@ -1,0 +1,52 @@
+# Build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+
+# IDE and editor files: the project is a plain Maven project, so every IDE can
+# rebuild these from pom.xml. Keep them out of the repository.
+## IntelliJ IDEA / Fleet
+.idea/
+*.iws
+*.iml
+*.ipr
+.fleet/
+## Eclipse / Spring Tools
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.metadata/
+bin/
+## NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+nb-configuration.xml
+nbactions.xml
+## VS Code / Cursor
+.vscode/
+## Other
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Private documents kept out of the repository (only README.md and documentation.md are published)
+*Report.md
+REVIEW.md
+UX-HEURISTICS.md
+
+# Local tool settings and secrets
+.env
+*.log

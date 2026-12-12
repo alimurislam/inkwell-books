@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* Shared by authors and publishers. Model: area, bookWord, otherLabel, books. */-->
+<head th:replace="~{fragments/layout :: head(${bookWord == 'book'} ? 'My books' : 'My publications')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Your catalogue</p>
+            <h1 th:text="${bookWord == 'book'} ? 'My books' : 'My publications'">My books</h1>
+            <p class="page-subtitle" th:unless="${books.isEmpty()}" th:text="${books.size()} + ' ' + ${bookWord} + (${books.size() == 1} ? '' : 's')">0 books</p>
+        </div>
+        <a th:href="@{/{a}/books/new(a=${area})}" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> <span th:text="'Add ' + ${bookWord}">Add book</span>
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <th:block th:if="${books.isEmpty()}">
+        <div th:replace="~{fragments/layout :: empty('fa-book', 'Nothing here yet', 'Add your first title to make it available in the store.')}"></div>
+    </th:block>
+
+    <div th:unless="${books.isEmpty()}" class="table-wrap card">
+        <table class="table">
+            <caption class="sr-only" th:text="${bookWord == 'book'} ? 'Your books' : 'Your publications'">Your books</caption>
+            <thead>
+            <tr>
+                <th scope="col">Title</th>
+                <th scope="col" th:text="${otherLabel}">Publisher</th>
+                <th scope="col" class="num">Price</th>
+                <th scope="col">Stock</th>
+                <th scope="col" class="num">Sold</th>
+                <th scope="col">Published</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="book : ${books}">
+                <th scope="row"><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Title</a></th>
+                <td th:text="${area == 'author'} ? ${book.publisher != null ? book.publisher.companyName : '-'} : ${book.author != null ? book.author.user.name : '-'}">Other</td>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${book.price})}"></span></td>
+                <td><span class="stock-cell" th:text="${book.quantity}">0</span> <span th:replace="~{fragments/layout :: availability(${book})}"></span></td>
+                <td class="num" th:text="${sales.of(book.id).copies}">0</td>
+                <td th:text="${book.publishedDate != null ? #temporals.format(book.publishedDate, 'd MMM yyyy') : '-'}">Date</td>
+                <td class="actions">
+                    <a th:href="@{/{a}/books/{id}/edit(a=${area}, id=${book.id})}" class="btn btn-secondary btn-sm"
+                       th:aria-label="'Edit ' + ${book.title}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</a>
+                    <span th:if="${lockedIds.contains(book.id)}" class="locked-note"
+                          title="Customers have bought this book, so it stays for their libraries and receipts.">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Sold · can't delete
+                    </span>
+                    <form th:unless="${lockedIds.contains(book.id)}" th:action="@{/{a}/books/{id}/delete(a=${area}, id=${book.id})}" method="post" class="inline-form"
+                          th:data-confirm="'Delete ' + ${book.title} + '? This cannot be undone.'" th:data-confirm-title="'Delete this ' + ${bookWord} + '?'" data-confirm-ok="Delete" data-confirm-tone="danger">
+                        <button type="submit" class="btn btn-danger-ghost btn-sm" th:aria-label="'Delete ' + ${book.title}">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

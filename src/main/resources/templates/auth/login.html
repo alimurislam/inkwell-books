@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page auth-page">
+    <div class="auth-card card">
+        <h1>Sign in</h1>
+        <p class="page-subtitle">Welcome back to Inkwell Books.</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div th:if="${param.error}" class="alert alert-error alert-inline" role="alert">
+            <span class="alert-icon" aria-hidden="true"><i class="fa-solid fa-exclamation"></i></span>
+            <div class="alert-body">
+                <p class="alert-title">Sign-in failed</p>
+                <p class="alert-text">Wrong username or password. Please try again.</p>
+            </div>
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success alert-inline" role="status">
+            <span class="alert-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+            <div class="alert-body">
+                <p class="alert-title">You have signed out</p>
+                <p class="alert-text">See you again soon.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="form">
+            <div class="field">
+                <label for="username" class="label">Username</label>
+                <input type="text" id="username" name="username" class="input" required autofocus autocomplete="username">
+            </div>
+            <div class="field">
+                <div class="label-row">
+                    <label for="password" class="label">Password</label>
+                    <a th:href="@{/forgot-password}" class="small">Forgot password?</a>
+                </div>
+                <input type="password" id="password" name="password" class="input" required autocomplete="current-password">
+            </div>
+            <div class="check">
+                <input type="checkbox" id="remember-me" name="remember-me" value="true">
+                <label for="remember-me">Keep me signed in for 14 days</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in</button>
+        </form>
+        <p class="auth-switch">New here? <a th:href="@{/register}">Create an account</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

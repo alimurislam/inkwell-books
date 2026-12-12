@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, d MMMM')}">Monday, 1 January</p>
+            <h1>Admin <em>desk</em></h1>
+            <p class="page-subtitle">Accounts, the catalogue and sales at a glance.</p>
+        </div>
+        <a th:href="@{/admin/users/new}" class="btn btn-primary"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add user</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="stat-grid">
+        <a th:href="@{/admin/users}" class="stat-card">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${userCount}">0</span>
+            <span class="stat-label" th:text="${roleCounts.customer} + (${roleCounts.customer == 1} ? ' customer · ' : ' customers · ') + ${roleCounts.author} + (${roleCounts.author == 1} ? ' author · ' : ' authors · ') + ${roleCounts.publisher} + (${roleCounts.publisher == 1} ? ' publisher' : ' publishers')">Users</span>
+        </a>
+        <a th:href="@{/admin/books}" class="stat-card">
+            <i class="fa-solid fa-book" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${bookCount}">0</span>
+            <span class="stat-label">Books in the catalogue</span>
+        </a>
+        <a th:href="@{/admin/orders}" class="stat-card">
+            <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${orderCount}">0</span>
+            <span class="stat-label" th:text="${sales.copies} + ' copies sold'">Orders</span>
+        </a>
+        <a th:href="@{/admin/orders}" class="stat-card">
+            <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+            <span class="stat-value"><span th:replace="~{fragments/layout :: price(${sales.revenue})}"></span></span>
+            <span class="stat-label">Sales revenue</span>
+        </a>
+    </div>
+
+    <!--/* Forgotten passwords: the store sends no email, so an admin sets a new one */-->
+    <section th:if="${!resetRequests.isEmpty()}" class="reset-requests card" aria-labelledby="reset-heading">
+        <h2 id="reset-heading" class="label-caps">
+            <i class="fa-solid fa-key" aria-hidden="true"></i>
+            <span th:text="${resetRequests.size() == 1} ? '1 password request' : ${resetRequests.size()} + ' password requests'">Password requests</span>
+        </h2>
+        <ul class="compact-list">
+            <li th:each="r : ${resetRequests}">
+                <span class="compact-list-title">
+                    <strong th:text="${r.user.username}">username</strong>
+                    <span class="muted small" th:text="${r.user.name} + ' · ' + ${#temporals.format(r.requestedAt, 'd MMM, HH:mm')}">Name</span>
+                    <span th:if="${r.note != null}" class="small reset-note" th:text="'“' + ${r.note} + '”'">Note</span>
+                </span>
+                <span class="compact-list-meta">
+                    <a th:href="@{/admin/users/{id}/edit(id=${r.user.id})}" class="btn btn-primary btn-sm">Set new password</a>
+                    <form th:action="@{/admin/password-requests/{id}/dismiss(id=${r.user.id})}" method="post" class="inline-form"
+                          data-confirm-title="Dismiss this request?" data-confirm-ok="Dismiss"
+                          th:data-confirm="'The request from ' + ${r.user.username} + ' will be closed without changing the password.'">
+                        <button type="submit" class="btn btn-ghost btn-sm" th:aria-label="'Dismiss request from ' + ${r.user.username}">Dismiss</button>
+                    </form>
+                </span>
+            </li>
+        </ul>
+    </section>
+
+    <div class="admin-panels">
+        <section class="section" aria-labelledby="recent-orders">
+            <div class="section-header">
+                <div th:replace="~{fragments/layout :: section-title('01', 'Recent orders', 'recent-orders')}"></div>
+                <a th:href="@{/admin/orders}" class="link-arrow">All orders <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <p th:if="${recentOrders.isEmpty()}" class="muted">No orders yet.</p>
+            <ul th:unless="${recentOrders.isEmpty()}" class="compact-list">
+                <li th:each="order : ${recentOrders}">
+                    <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="compact-list-title" th:text="${order.number}">IR-000001</a>
+                    <span class="compact-list-meta">
+                        <span class="muted small" th:text="${order.customer.user.name} + ' · ' + ${#temporals.format(order.placedAt, 'd MMM, HH:mm')}">Name</span>
+                        <span th:replace="~{fragments/layout :: price(${order.total})}"></span>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="section" aria-labelledby="low-stock">
+            <div class="section-header">
+                <div th:replace="~{fragments/layout :: section-title('02', 'Running low', 'low-stock')}"></div>
+                <a th:href="@{/admin/books}" class="link-arrow">All books <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <p th:if="${lowStock.isEmpty()}" class="muted" th:text="'Every book has more than ' + ${lowStockLimit} + ' copies in stock.'">All stocked.</p>
+            <ul th:unless="${lowStock.isEmpty()}" class="compact-list">
+                <li th:each="book : ${lowStock}">
+                    <a th:href="@{/books/{id}(id=${book.id})}" class="compact-list-title" th:text="${book.title}">Title</a>
+                    <span class="compact-list-meta">
+                        <span class="muted small" th:text="${book.publisher.companyName}">Publisher</span>
+                        <span th:replace="~{fragments/layout :: stock(${book.quantity})}"></span>
+                    </span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

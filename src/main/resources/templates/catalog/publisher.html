@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${publisher.companyName})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a th:href="@{/books}">Browse</a>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page" th:text="${publisher.companyName}">Publisher</span>
+    </nav>
+
+    <header class="profile-hero">
+        <span class="profile-initial profile-initial-square" aria-hidden="true" th:text="${#strings.substring(publisher.companyName, 0, 1)}">P</span>
+        <div>
+            <p class="eyebrow">Publisher</p>
+            <h1 th:text="${publisher.companyName}">Publisher name</h1>
+            <p class="page-subtitle"
+               th:text="${books.size()} + (${books.size() == 1} ? ' publication' : ' publications') + ' · ' + ${partners.size()} + (${partners.size() == 1} ? ' author' : ' authors')">0 publications</p>
+        </div>
+    </header>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="section" th:unless="${partners.isEmpty()}" aria-labelledby="authors-heading">
+        <div class="section-header">
+            <div th:replace="~{fragments/layout :: section-title('01', 'Authors', 'authors-heading')}"></div>
+        </div>
+        <ul class="roster">
+            <li th:each="person : ${partners}">
+                <span class="author-initial" aria-hidden="true" th:text="${#strings.substring(person.name, 0, 1)}">A</span>
+                <a th:href="@{${person.url}}" th:text="${person.name}">Name</a>
+                <span class="muted small" th:text="${person.books} + (${person.books == 1} ? ' book' : ' books')">1 book</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="section" aria-labelledby="books-heading">
+        <div class="section-header" th:with="number=${partners.isEmpty() ? '01' : '02'}">
+            <div th:replace="~{fragments/layout :: section-title(${number}, 'Publications', 'books-heading')}"></div>
+        </div>
+        <th:block th:if="${books.isEmpty()}">
+            <div th:replace="~{fragments/layout :: empty('fa-book-open', 'No publications yet', 'This publisher has no books in the store yet.')}"></div>
+        </th:block>
+        <div th:unless="${books.isEmpty()}" class="book-grid">
+            <th:block th:each="book : ${books}">
+                <article th:replace="~{fragments/layout :: book-card(${book})}"></article>
+            </th:block>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

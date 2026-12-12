@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/*
+  Rendered by GlobalExceptionHandler (status + safe message) and by Spring Boot's error controller
+  for errors outside controllers, e.g. 403 from Spring Security (status + reason phrase).
+*/-->
+<head th:replace="~{fragments/layout :: head(${status == 404 ? 'Page not found' : (status == 403 ? 'Access denied' : 'Something went wrong')})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <div class="empty-state error-state" th:with="notFound=${status == 404}, forbidden=${status == 403}">
+        <i class="fa-solid" th:classappend="${notFound} ? 'fa-book-open' : (${forbidden} ? 'fa-lock' : 'fa-triangle-exclamation')" aria-hidden="true"></i>
+        <p class="error-code" th:if="${status != null}" th:text="${status}">500</p>
+        <h1 th:text="${notFound} ? 'We couldn\'t find that page' : (${forbidden} ? 'You don\'t have access to this page' : 'Something went wrong')">Something went wrong</h1>
+        <p th:if="${forbidden}">This page belongs to a different kind of account. Sign in with the right account or go back home.</p>
+        <p th:unless="${forbidden}" th:text="${error != null and status != null and status != 500 ? error : 'An unexpected error occurred. Please try again later.'}">Error message</p>
+        <div class="actions-row">
+            <a th:href="@{/}" class="btn btn-primary"><i class="fa-solid fa-house" aria-hidden="true"></i> Go home</a>
+            <a th:href="@{/books}" class="btn btn-secondary">Browse books</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

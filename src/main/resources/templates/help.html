@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Help')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page page-narrow">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Help &amp; questions</p>
+            <h1>How can we <em>help</em>?</h1>
+            <p class="page-subtitle">Short answers to the questions readers, authors and publishers ask most.</p>
+        </div>
+    </div>
+
+    <nav class="help-jump" aria-label="Help topics">
+        <a href="#readers" class="filter-chip-link"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Buying books</a>
+        <a href="#publishing" class="filter-chip-link"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> Publishing</a>
+        <a href="#account" class="filter-chip-link"><i class="fa-solid fa-circle-user" aria-hidden="true"></i> Your account</a>
+    </nav>
+
+    <section class="help-section" aria-labelledby="readers">
+        <div th:replace="~{fragments/layout :: section-title('01', 'Buying books', 'readers')}"></div>
+
+        <details class="faq">
+            <summary>How do I find a book?</summary>
+            <div class="faq-body">
+                <p>Open <a th:href="@{/books}">Browse</a> and type part of a title, an author's name or a publisher into the search box.
+                    You can sort by title, newest or price, show only books that are in stock, and set a price range.
+                    The page address keeps your search, so you can bookmark it or share it.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>How do I buy a book?</summary>
+            <div class="faq-body">
+                <ol class="steps">
+                    <li>Sign in with a reader (customer) account. <a th:href="@{/register}">Creating one</a> is free.</li>
+                    <li>Open a book and press <strong>Add to cart</strong>. Press it again for more copies.</li>
+                    <li>Open <strong>Cart</strong>, check the copies and the total, and press <strong>Checkout</strong>.</li>
+                    <li>Confirm. The books are added to <strong>My library</strong> straight away, and you see the receipt.</li>
+                </ol>
+                <p>In a hurry? <strong>Buy now</strong> on a book's page buys one copy without using the cart.</p>
+                <p class="muted small">This is a demo store: there is no payment step, and checkout only records the purchase.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Can I change how many copies I buy?</summary>
+            <div class="faq-body">
+                <p>Yes. In your cart, change the number next to the book and press <strong>Update</strong>.
+                    You can't order more copies than are in stock; the book page shows when only a few are left.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>I removed a book from my cart by mistake</summary>
+            <div class="faq-body">
+                <p>Press <strong>Undo</strong> in the message that appears after removing it. It puts back the same number of copies.
+                    If the message has gone, open the book and add it again.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Where are the books I bought?</summary>
+            <div class="faq-body">
+                <p>In <strong>My library</strong>, newest first. If you bought several copies of one book, it is listed once with the number of copies.
+                    Each entry shows the price you paid, even if the price has changed since.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Where are my receipts?</summary>
+            <div class="faq-body">
+                <p>Open <a th:href="@{/customer/orders}">Orders</a>. Every checkout has an order number (such as IR-000042) and a receipt
+                    with each book, the price you paid and the total. Press <strong>Print receipt</strong> to print it or save it as a PDF.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>How do I keep my place in a book?</summary>
+            <div class="faq-body">
+                <p>In <strong>My library</strong>, each book has a <strong>Status</strong> (not started, reading, finished) and a
+                    <strong>Bookmark</strong> page. Press <strong>Save</strong>. When the book's length is known you also see how far along
+                    you are. Books you are reading appear under <strong>Continue reading</strong> on your dashboard.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>A book says "Coming" with a date</summary>
+            <div class="faq-body">
+                <p>It hasn't been published yet. You can read about it now and buy it from that date.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Can I remove a book from my library?</summary>
+            <div class="faq-body">
+                <p>Yes: press <strong>Remove</strong> and confirm. If you own several copies, one copy is removed at a time.
+                    Removing a book can't be undone, and it does not refund the price.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="help-section" aria-labelledby="publishing">
+        <div th:replace="~{fragments/layout :: section-title('02', 'Publishing', 'publishing')}"></div>
+
+        <details class="faq">
+            <summary>How do I publish a book?</summary>
+            <div class="faq-body">
+                <ol class="steps">
+                    <li><a th:href="@{/register}">Register</a> as an <strong>Author</strong> or a <strong>Publisher</strong>.</li>
+                    <li>On your dashboard, press <strong>Add book</strong> (publishers: <strong>Add publication</strong>).</li>
+                    <li>Fill in the title, price, copies in stock and publication date, and choose the publisher (or author) from the list.
+                        Adding the number of pages lets readers track their progress.</li>
+                    <li>Save. The book appears in the store at once.</li>
+                </ol>
+                <p>To announce a book before it is out, give it a future publication date. It shows as <strong>Coming</strong> with that
+                    date and can be bought from that day.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Why is the publisher (or author) list empty?</summary>
+            <div class="faq-body">
+                <p>The list only shows people who have an account. Ask your publisher or author to register first, then add the book.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Where do I see my sales?</summary>
+            <div class="faq-body">
+                <p>Your dashboard shows copies sold, sales revenue and how many readers bought your books. <strong>My books</strong>
+                    (or <strong>My publications</strong>) has a <strong>Sold</strong> column per book. Sales are counted from orders at the
+                    price paid, so they don't change if a reader later removes a copy from their library.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>How do I change a price or the stock?</summary>
+            <div class="faq-body">
+                <p>Open <strong>My books</strong> (or <strong>My publications</strong>), press <strong>Edit</strong> next to the book, change the values and save.
+                    Customers see the change straight away; what they already paid is kept.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Why can't I delete my book?</summary>
+            <div class="faq-body">
+                <p>Books that customers have bought can't be deleted, because they are in those customers' libraries and receipts.
+                    They show <strong>Sold · can't delete</strong> instead of a Delete button.
+                    To stop selling a book, edit it and set the copies in stock to 0: it then shows as out of stock and can't be added to a cart.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="help-section" aria-labelledby="account">
+        <div th:replace="~{fragments/layout :: section-title('03', 'Your account', 'account')}"></div>
+
+        <details class="faq">
+            <summary>How do I change my password?</summary>
+            <div class="faq-body">
+                <p>Open <strong>Profile</strong> from the menu, type a new password of at least 8 characters, and save.
+                    Leave the field empty to keep your current password.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Can I change my username or my role?</summary>
+            <div class="faq-body">
+                <p>Not yourself. Usernames are fixed, so ask an admin for a new account name or a different role.
+                    Authors and publishers who still have books can't change role until those books are moved or deleted.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>I forgot my password</summary>
+            <div class="faq-body">
+                <p>Press <a th:href="@{/forgot-password}">Forgot password?</a> on the sign-in page and enter your username.
+                    The store doesn't send email, so an admin sees your request and sets a new password, then lets you know.
+                    For your security, nobody can see your current password: it is stored encrypted.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Can I stay signed in?</summary>
+            <div class="faq-body">
+                <p>Tick <strong>Keep me signed in for 14 days</strong> when you sign in. Don't use it on a shared computer.
+                    Signing out ends it straight away.</p>
+            </div>
+        </details>
+
+        <details class="faq">
+            <summary>Are there keyboard shortcuts?</summary>
+            <div class="faq-body">
+                <p>Press <kbd>/</kbd> anywhere to jump to the book search. <kbd>Esc</kbd> closes messages and confirmation boxes.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="help-more card">
+        <h2>Still stuck?</h2>
+        <p class="muted">Read <a th:href="@{/about}">about the store</a>, or ask an admin of your Inkwell Books.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

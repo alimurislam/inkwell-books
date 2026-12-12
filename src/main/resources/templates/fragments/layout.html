@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--/* Shared page parts. Every page uses: head(title), header, alerts, footer. */-->
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Inkwell Books'">Inkwell Books</title>
+    <meta name="description" content="Inkwell Books connects authors, publishers and readers.">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500;1,700&display=swap">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/main.js}" defer></script>
+</head>
+
+<body>
+
+<!--/* Site header with role-based navigation. Collapses behind a menu button on small screens. */-->
+<header th:fragment="header" class="site-header">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="container header-inner">
+        <a th:href="@{/}" class="brand" aria-label="Inkwell Books home">
+            <span class="brand-mark" aria-hidden="true">I</span>
+            <span class="brand-name">Inkwell <em>Books</em></span>
+        </a>
+
+        <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            <span class="sr-only">Menu</span>
+        </button>
+
+        <nav id="site-nav" class="site-nav" aria-label="Main">
+            <ul class="nav-list">
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/}" class="nav-link" th:classappend="${currentPath == '/'} ? 'is-active'"
+                       th:aria-current="${currentPath == '/'} ? 'page' : null">Home</a>
+                </li>
+                <li sec:authorize="isAuthenticated()">
+                    <a th:replace="~{fragments/layout :: navlink('/dashboard', 'fa-gauge', 'Dashboard', '/dashboard')}"></a>
+                </li>
+                <li><a th:replace="~{fragments/layout :: navlink('/books', 'fa-magnifying-glass', 'Browse', '/books')}"></a></li>
+
+                <th:block sec:authorize="hasRole('CUSTOMER')">
+                    <li><a th:replace="~{fragments/layout :: navlink('/customer/library', 'fa-book-bookmark', 'My library', '/customer/library')}"></a></li>
+                    <li><a th:replace="~{fragments/layout :: navlink('/customer/orders', 'fa-receipt', 'Orders', '/customer/orders')}"></a></li>
+                    <li>
+                        <a th:href="@{/customer/cart}" class="nav-link"
+                           th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/customer/cart')} ? 'is-active'"
+                           th:aria-current="${currentPath != null and #strings.startsWith(currentPath, '/customer/cart')} ? 'page' : null">
+                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                            <span>Cart</span>
+                            <span th:if="${cartCount != null and cartCount > 0}" class="nav-badge"
+                                  th:text="${cartCount}" th:aria-label="${cartCount} + ' items'">0</span>
+                        </a>
+                    </li>
+                </th:block>
+
+                <li sec:authorize="hasRole('AUTHOR')"><a th:replace="~{fragments/layout :: navlink('/author/books', 'fa-pen-nib', 'My books', '/author/books')}"></a></li>
+                <li sec:authorize="hasRole('PUBLISHER')"><a th:replace="~{fragments/layout :: navlink('/publisher/books', 'fa-building', 'My publications', '/publisher/books')}"></a></li>
+
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <li><a th:replace="~{fragments/layout :: navlink('/admin/users', 'fa-users', 'Users', '/admin/users')}"></a></li>
+                    <li><a th:replace="~{fragments/layout :: navlink('/admin/books', 'fa-book', 'All books', '/admin/books')}"></a></li>
+                    <li><a th:replace="~{fragments/layout :: navlink('/admin/orders', 'fa-receipt', 'Orders', '/admin/orders')}"></a></li>
+                </th:block>
+
+                <li sec:authorize="!isAuthenticated()"><a th:replace="~{fragments/layout :: navlink('/about', 'fa-circle-info', 'About', '/about')}"></a></li>
+            </ul>
+
+            <div class="nav-account">
+                <th:block sec:authorize="isAuthenticated()">
+                    <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/customer/profile}" class="nav-user" title="Your profile">
+                        <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                        <span th:text="${#authentication.principal.displayName}">Name</span>
+                    </a>
+                    <a sec:authorize="hasRole('AUTHOR')" th:href="@{/author/profile}" class="nav-user" title="Your profile">
+                        <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                        <span th:text="${#authentication.principal.displayName}">Name</span>
+                    </a>
+                    <a sec:authorize="hasRole('PUBLISHER')" th:href="@{/publisher/profile}" class="nav-user" title="Your profile">
+                        <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                        <span th:text="${#authentication.principal.displayName}">Name</span>
+                    </a>
+                    <span sec:authorize="hasRole('ADMIN')" class="nav-user">
+                        <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                        <span th:text="${#authentication.principal.displayName}">Name</span>
+                    </span>
+                    <form th:action="@{/logout}" method="post" class="inline-form">
+                        <button type="submit" class="btn btn-ghost btn-sm">
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Sign out
+                        </button>
+                    </form>
+                </th:block>
+                <th:block sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}" class="btn btn-ghost btn-sm">Sign in</a>
+                    <a th:href="@{/register}" class="btn btn-primary btn-sm">Create account</a>
+                </th:block>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!--/* One navigation link, highlighted when the current path starts with prefix. */-->
+<a th:fragment="navlink(href, icon, label, prefix)" th:href="@{${href}}" class="nav-link"
+   th:classappend="${currentPath != null and #strings.startsWith(currentPath, prefix)} ? 'is-active'"
+   th:aria-current="${currentPath != null and #strings.startsWith(currentPath, prefix)} ? 'page' : null">
+    <i th:class="'fa-solid ' + ${icon}" aria-hidden="true"></i>
+    <span th:text="${label}">Link</span>
+</a>
+
+<!--/*
+  Flash messages from redirects, shown as toasts (with JS) or as notices at the top of the page (without JS).
+  Success is announced politely and closes itself after a few seconds; errors are announced at once and stay.
+  Optional flash attributes messageLink + messageLinkLabel add an action link to a success message.
+*/-->
+<div th:fragment="alerts" class="alerts" th:if="${message != null or error != null}">
+    <div th:if="${message}" class="alert alert-success" role="status"
+         th:attr="data-autodismiss=${undoUrl != null ? 10000 : 6000}">
+        <span class="alert-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+        <div class="alert-body">
+            <p class="alert-title">Done</p>
+            <p class="alert-text" th:text="${message}">Saved.</p>
+            <a th:if="${messageLink}" th:href="@{${messageLink}}" class="alert-action">
+                <span th:text="${messageLinkLabel}">View</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+            <!--/* Optional flash attributes undoUrl (+ undoQuantity): a one-click way back */-->
+            <form th:if="${undoUrl}" th:action="@{${undoUrl}}" method="post" class="alert-undo">
+                <input type="hidden" name="quantity" th:value="${undoQuantity != null ? undoQuantity : 1}">
+                <button type="submit" class="alert-action alert-undo-button">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span>Undo</span>
+                </button>
+            </form>
+        </div>
+        <button type="button" class="alert-close" data-dismiss aria-label="Dismiss message">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <span class="alert-timer" aria-hidden="true"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-error" role="alert">
+        <span class="alert-icon" aria-hidden="true"><i class="fa-solid fa-exclamation"></i></span>
+        <div class="alert-body">
+            <p class="alert-title">Something went wrong</p>
+            <p class="alert-text" th:text="${error}">Something went wrong.</p>
+        </div>
+        <button type="button" class="alert-close" data-dismiss aria-label="Dismiss message">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+    </div>
+</div>
+
+<!--/* Form-level errors (from BindingResult.reject); use inside a th:object form. Shown inline, above the fields. */-->
+<div th:fragment="form-errors" th:if="${#fields.hasGlobalErrors()}" class="alert alert-error alert-inline" role="alert">
+    <span class="alert-icon" aria-hidden="true"><i class="fa-solid fa-exclamation"></i></span>
+    <div class="alert-body">
+        <p class="alert-title">Please check the form</p>
+        <p class="alert-text" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</p>
+    </div>
+</div>
+
+<!--/*
+  A labelled input with help text and its validation error right below it.
+  Must be used inside a form with th:object. name = the form property.
+*/-->
+<div th:fragment="text-field(name, label, type, required, help, autocomplete)" class="field"
+     th:classappend="${#fields.hasErrors(name)} ? 'has-error'">
+    <label th:for="${name}" class="label">
+        <span th:text="${label}">Label</span>
+        <span th:if="${required}" class="required" aria-hidden="true">*</span>
+        <span th:unless="${required}" class="optional">(optional)</span>
+    </label>
+    <input th:type="${type}" th:field="*{__${name}__}" class="input" th:required="${required}"
+           th:autocomplete="${autocomplete}"
+           th:aria-invalid="${#fields.hasErrors(name)} ? 'true' : null"
+           th:aria-describedby="${help != null or #fields.hasErrors(name)} ? ${#strings.trim((help != null ? name + '-help ' : '') + (#fields.hasErrors(name) ? name + '-error' : ''))} : null">
+    <p th:if="${help != null}" th:id="${name + '-help'}" class="field-help" th:text="${help}">Help</p>
+    <p th:if="${#fields.hasErrors(name)}" th:id="${name + '-error'}" class="field-error" th:errors="*{__${name}__}">Error</p>
+</div>
+
+<!--/* Address + phone (+ company for publishers). Used by register, admin and profile forms. */-->
+<th:block th:fragment="contact-fields(companyRoles)">
+    <div class="field" th:attr="data-show-for=${companyRoles}" th:classappend="${#fields.hasErrors('companyName')} ? 'has-error'">
+        <label for="companyName" class="label">Company name <span class="required" aria-hidden="true">*</span></label>
+        <input type="text" th:field="*{companyName}" class="input" autocomplete="organization"
+               th:attr="data-required-for=${companyRoles}"
+               th:aria-invalid="${#fields.hasErrors('companyName')} ? 'true' : null"
+               th:aria-describedby="${#fields.hasErrors('companyName')} ? 'companyName-error' : 'companyName-help'">
+        <p id="companyName-help" class="field-help">Required for publishers. Shown to authors and customers.</p>
+        <p th:if="${#fields.hasErrors('companyName')}" id="companyName-error" class="field-error" th:errors="*{companyName}">Error</p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('address')} ? 'has-error'">
+        <label for="address" class="label">Address <span class="optional">(optional)</span></label>
+        <textarea th:field="*{address}" class="input" rows="3" autocomplete="street-address"
+                  th:aria-invalid="${#fields.hasErrors('address')} ? 'true' : null"></textarea>
+        <p th:if="${#fields.hasErrors('address')}" class="field-error" th:errors="*{address}">Error</p>
+    </div>
+    <div th:replace="~{fragments/layout :: text-field('phone', 'Phone', 'tel', false, null, 'tel')}"></div>
+</th:block>
+
+<!--/*
+  A type-led book cover (the data has no images). Each book gets a fixed color (tone, from its id)
+  and pattern (from its id and title length), so the same book always looks the same.
+  Wrapped in .book3d: on hover the book turns to show its pages. Decorative for screen readers.
+*/-->
+<div th:fragment="cover(book, size)" class="book3d" th:classappend="'book3d-' + ${size}" aria-hidden="true">
+    <div class="cover" th:classappend="${'tone-' + (book.id % 8) + ' pat-' + ((book.id + #strings.length(book.title)) % 4)}">
+        <span class="cover-imprint">Inkwell</span>
+        <span class="cover-title" th:text="${book.title}">Title</span>
+        <span class="cover-rule"></span>
+        <span class="cover-author" th:text="${book.author != null ? book.author.user.name : ''}">Author</span>
+    </div>
+</div>
+
+<!--/* Price like $19.99 */-->
+<span th:fragment="price(amount)" class="price"
+      th:text="${amount != null ? '$' + #numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT') : '-'}">$0.00</span>
+
+<!--/* Stock badge */-->
+<!--/* Availability of a book: "Coming 1 March" for scheduled books, otherwise the stock badge */-->
+<span th:fragment="availability(book)" th:remove="tag">
+    <span th:if="${!book.released}" class="badge badge-coming"
+          th:text="'Coming ' + ${#temporals.format(book.publishedDate, 'd MMM yyyy')}">Coming soon</span>
+    <th:block th:if="${book.released}"><span th:replace="~{fragments/layout :: stock(${book.quantity})}"></span></th:block>
+</span>
+
+<span th:fragment="stock(quantity)" class="badge"
+      th:classappend="${quantity == 0} ? 'badge-danger' : (${quantity <= 3} ? 'badge-warning' : 'badge-success')"
+      th:text="${quantity == 0} ? 'Out of stock' : (${quantity <= 3} ? 'Only ' + ${quantity} + ' left' : 'In stock')">In stock</span>
+
+<!--/*
+  Book card for grids. Uses isCustomer / cartBookIds / ownedBookIds from the model when present.
+*/-->
+<article th:fragment="book-card(book)" class="book-card">
+    <a th:href="@{/books/{id}(id=${book.id})}" class="book-card-cover" tabindex="-1" aria-hidden="true">
+        <div th:replace="~{fragments/layout :: cover(${book}, 'md')}"></div>
+    </a>
+    <div class="book-card-body">
+        <p class="book-card-author" th:text="${book.author != null ? book.author.user.name : 'Unknown author'}">Author</p>
+        <h3 class="book-card-title">
+            <a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Title</a>
+        </h3>
+        <p class="book-card-meta" th:if="${book.publisher != null and book.publisher.companyName != null}"
+           th:text="${book.publisher.companyName}">Publisher</p>
+        <div class="book-card-footer">
+            <span th:replace="~{fragments/layout :: price(${book.price})}"></span>
+            <span th:replace="~{fragments/layout :: availability(${book})}"></span>
+        </div>
+        <th:block th:if="${isCustomer != null and isCustomer}">
+            <span th:if="${ownedBookIds.contains(book.id)}" class="book-card-note">
+                <i class="fa-solid fa-check" aria-hidden="true"></i> In your library
+            </span>
+            <form th:if="${book.available}" th:action="@{/customer/cart/add/{id}(id=${book.id})}" method="post" class="book-card-action">
+                <input type="hidden" name="returnTo" th:value="${currentUrl}">
+                <button type="submit" class="btn btn-primary btn-sm btn-block">
+                    <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                    <span th:text="${cartBookIds.contains(book.id)} ? 'Add another' : 'Add to cart'">Add to cart</span>
+                </button>
+            </form>
+        </th:block>
+    </div>
+</article>
+
+<!--/* Empty state with an icon, a message and an optional action. */-->
+<div th:fragment="empty(icon, title, text)" class="empty-state">
+    <i th:class="'fa-solid ' + ${icon}" aria-hidden="true"></i>
+    <h2 th:text="${title}">Nothing here</h2>
+    <p th:text="${text}">Text</p>
+</div>
+
+<!--/* Editorial section heading: a small number, the title and a hairline rule. */-->
+<div th:fragment="section-title(number, title, id)" class="section-title">
+    <span class="section-number" th:text="${number}" aria-hidden="true">01</span>
+    <h2 th:id="${id}" th:text="${title}">Title</h2>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <p class="footer-logo">Inkwell <em>Books</em></p>
+            <p>A small bookstore where authors, publishers and readers meet.</p>
+        </div>
+        <nav class="footer-col" aria-label="Shop">
+            <p class="footer-heading">Shop</p>
+            <a th:href="@{/books}">All books</a>
+            <a th:href="@{/books(sort='newest')}">New arrivals</a>
+            <a th:href="@{/books(sort='price-asc')}">Lowest price</a>
+        </nav>
+        <nav class="footer-col" aria-label="Company">
+            <p class="footer-heading">Company</p>
+            <a th:href="@{/about}">About us</a>
+            <a th:href="@{/help}">Help &amp; FAQ</a>
+            <a th:href="@{/register}">Publish with us</a>
+        </nav>
+    </div>
+    <div class="container footer-bottom">
+        <p>&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> Inkwell Books</p>
+    </div>
+</footer>
+
+</body>
+</html>

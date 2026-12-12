@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All books')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Administration</p>
+            <h1>All books</h1>
+            <p class="page-subtitle" th:text="${books.size()} + (${books.size() == 1} ? ' book' : ' books')">0 books</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <th:block th:if="${books.isEmpty()}">
+        <div th:replace="~{fragments/layout :: empty('fa-book', 'No books yet', 'Books added by authors and publishers will appear here.')}"></div>
+    </th:block>
+
+    <div th:unless="${books.isEmpty()}" class="table-wrap card">
+        <table class="table">
+            <caption class="sr-only">All books in the store</caption>
+            <thead>
+            <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Author</th>
+                <th scope="col">Publisher</th>
+                <th scope="col" class="num">Price</th>
+                <th scope="col" class="num">Stock</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="book : ${books}">
+                <th scope="row"><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Title</a></th>
+                <td th:text="${book.author != null ? book.author.user.name : '-'}">Author</td>
+                <td th:text="${book.publisher != null ? book.publisher.companyName : '-'}">Publisher</td>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${book.price})}"></span></td>
+                <td class="num" th:text="${book.quantity}">0</td>
+                <td class="actions">
+                    <span th:if="${lockedIds.contains(book.id)}" class="locked-note"
+                          title="Customers have bought this book, so it stays for their libraries and receipts.">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Sold · can't delete
+                    </span>
+                    <form th:unless="${lockedIds.contains(book.id)}" th:action="@{/admin/books/{id}/delete(id=${book.id})}" method="post" class="inline-form"
+                          th:data-confirm="'Delete ' + ${book.title} + '? This cannot be undone.'" data-confirm-title="Delete this book?" data-confirm-ok="Delete book" data-confirm-tone="danger">
+                        <button type="submit" class="btn btn-danger-ghost btn-sm" th:aria-label="'Delete ' + ${book.title}">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--/* Shared by authors and publishers. Model: area, bookWord, bookCount, recentBooks. */-->
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow" th:text="${#temporals.format(#temporals.createToday(), 'EEEE, d MMMM')}">Monday, 1 January</p>
+            <h1>Welcome back, <em th:text="${#authentication.principal.displayName}">name</em></h1>
+            <p class="page-subtitle" th:text="${area == 'author'} ? 'Manage your books and profile.' : 'Manage your publications and company profile.'">Manage your books.</p>
+        </div>
+        <a th:href="@{/{a}/books/new(a=${area})}" class="btn btn-primary">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> <span th:text="'Add ' + ${bookWord}">Add book</span>
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="stat-grid">
+        <a th:href="@{/{a}/books(a=${area})}" class="stat-card">
+            <i class="fa-solid fa-book" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${bookCount}">0</span>
+            <span class="stat-label" th:text="${bookWord == 'book'} ? 'Books you wrote' : 'Titles you publish'">Books</span>
+        </a>
+        <a th:href="@{/{a}/books(a=${area})}" class="stat-card">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${sales.copies}">0</span>
+            <span class="stat-label">Copies sold</span>
+        </a>
+        <a th:href="@{/{a}/books(a=${area})}" class="stat-card">
+            <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+            <span class="stat-value"><span th:replace="~{fragments/layout :: price(${sales.revenue})}"></span></span>
+            <span class="stat-label">Sales revenue</span>
+        </a>
+        <a th:href="@{/{a}/books(a=${area})}" class="stat-card">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+            <span class="stat-value" th:text="${sales.readers}">0</span>
+            <span class="stat-label" th:text="${sales.readers == 1} ? 'Reader bought your books' : 'Readers bought your books'">Readers</span>
+        </a>
+    </div>
+
+    <section class="section" aria-labelledby="recent-heading">
+        <div class="section-header">
+            <div th:replace="~{fragments/layout :: section-title('01', ${bookWord == 'book' ? 'Your books' : 'Your publications'}, 'recent-heading')}"></div>
+            <a th:if="${bookCount > 0}" th:href="@{/{a}/books(a=${area})}" class="link-arrow">Manage all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <!--/* First-time guide: shown until the first book is added */-->
+        <div th:if="${recentBooks.isEmpty()}" class="getting-started">
+            <div class="getting-started-intro">
+                <p class="eyebrow">Getting started</p>
+                <h3 th:text="${bookWord == 'book'} ? 'Publish your first book in three steps' : 'List your first publication in three steps'">Publish your first book</h3>
+                <p class="muted">It takes about two minutes. You can change anything later.</p>
+            </div>
+            <ol class="start-steps">
+                <li>
+                    <span class="start-step-number" aria-hidden="true">1</span>
+                    <div>
+                        <strong>Check your profile</strong>
+                        <p th:text="${area == 'author'} ? 'Customers see your name on every book you write.' : 'Customers see your company name on every title you publish.'">Customers see your name.</p>
+                        <a th:href="@{/{a}/profile(a=${area})}" class="link-arrow">Open profile <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </li>
+                <li>
+                    <span class="start-step-number" aria-hidden="true">2</span>
+                    <div>
+                        <strong th:text="'Add your first ' + ${bookWord}">Add your first book</strong>
+                        <p th:text="'Give it a title, price and stock, and choose the ' + ${#strings.toLowerCase(otherLabel)} + ' from the list.'">Choose the publisher.</p>
+                        <a th:href="@{/{a}/books/new(a=${area})}" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> <span th:text="'Add ' + ${bookWord}">Add book</span>
+                        </a>
+                    </div>
+                </li>
+                <li>
+                    <span class="start-step-number" aria-hidden="true">3</span>
+                    <div>
+                        <strong>See it in the store</strong>
+                        <p>It appears in the catalogue straight away, ready for readers to buy.</p>
+                        <a th:href="@{/help#publishing}" class="link-arrow">Publishing help <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </li>
+            </ol>
+        </div>
+        <ul th:unless="${recentBooks.isEmpty()}" class="compact-list card">
+            <li th:each="book : ${recentBooks}">
+                <a th:href="@{/{a}/books/{id}/edit(a=${area}, id=${book.id})}" th:text="${book.title}">Title</a>
+                <span class="compact-list-meta">
+                    <span class="muted small" th:text="${sales.of(book.id).copies} + ' sold'">0 sold</span>
+                    <span th:replace="~{fragments/layout :: price(${book.price})}"></span>
+                    <span th:replace="~{fragments/layout :: availability(${book})}"></span>
+                </span>
+            </li>
+        </ul>
+    </section>
+
+    <!--/* A publisher's authors, or an author's publishers */-->
+    <section class="section" th:if="${!roster.isEmpty()}" aria-labelledby="roster-heading">
+        <div class="section-header">
+            <div th:replace="~{fragments/layout :: section-title('02', ${area == 'publisher' ? 'Your authors' : 'Your publishers'}, 'roster-heading')}"></div>
+        </div>
+        <ul class="roster">
+            <li th:each="person : ${roster}">
+                <span class="author-initial" aria-hidden="true" th:text="${#strings.substring(person.name, 0, 1)}">A</span>
+                <a th:href="@{${person.url}}" th:text="${person.name}">Name</a>
+                <span class="muted small" th:text="${person.books} + (${person.books == 1} ? ' ' + ${bookWord} : ' ' + ${bookWord} + 's')">1 book</span>
+            </li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orders')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main id="main" tabindex="-1" class="container page">
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Administration</p>
+            <h1>All <em>orders</em></h1>
+            <p class="page-subtitle" th:unless="${orders.isEmpty()}">
+                <span th:text="${orders.size()} + (${orders.size() == 1} ? ' order' : ' orders') + ' · '">0 orders · </span>
+                <span th:replace="~{fragments/layout :: price(${revenue})}"></span> in total
+            </p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <th:block th:if="${orders.isEmpty()}"><div th:replace="~{fragments/layout :: empty('fa-receipt', 'No orders yet', 'Orders appear here as soon as a customer checks out.')}"></div></th:block>
+
+    <div th:unless="${orders.isEmpty()}" class="table-wrap card">
+        <table class="table">
+            <caption class="sr-only">All orders, newest first</caption>
+            <thead>
+            <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Date</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Books</th>
+                <th scope="col" class="num">Copies</th>
+                <th scope="col" class="num">Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <th scope="row"><a th:href="@{/admin/orders/{id}(id=${order.id})}" th:text="${order.number}">IR-000001</a></th>
+                <td th:text="${#temporals.format(order.placedAt, 'd MMM yyyy, HH:mm')}">Date</td>
+                <td th:text="${order.customer.user.name}">Customer</td>
+                <td class="order-books" th:text="${#strings.listJoin(order.items.![title], ', ')}">Titles</td>
+                <td class="num" th:text="${order.copies}">1</td>
+                <td class="num"><span th:replace="~{fragments/layout :: price(${order.total})}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
