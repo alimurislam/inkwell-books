@@ -128,6 +128,7 @@ inkwell-books/
 ├── .editorconfig            Shared editor settings for every IDE
 ├── .gitignore, .gitattributes
 ├── README.md                This file
+├── LICENSE                  MIT License
 ├── documentation.md         Course documentation: ERD, architecture, UI, testing
 └── src/
     ├── main/java/com/inkwell/bookshop/
@@ -180,3 +181,7 @@ inkwell-books/
 | `/customer/orders`, `/customer/orders/{id}` | Order history and receipts |
 | `/author/books`, `/publisher/books` | Manage your titles, with copies sold |
 | `/admin/users`, `/admin/books`, `/admin/orders` | Administration |
+
+## License
+
+Released under the [MIT License](LICENSE).
